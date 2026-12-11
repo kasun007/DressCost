@@ -1,56 +1,71 @@
 # DressCost
 
-Work out what it costs to make a dress (or any garment) and what to sell it for.
+A desktop app for working out what it costs to make a dress (or any garment) and what to sell it for.
 
 DressCost organises costing as **workspaces → projects → items**. Each item lists the materials it uses and any other costs (labour, overhead, embroidery…), the number of pieces to make in each size, and a profit margin. The app works out the cost, selling price and profit per piece and for the whole run, and rolls them up into project totals and reports.
 
 ## Features
 
 - **Workspaces, projects and items**, e.g. _2026 Fashion › Summer collection › Resort maxi dress_.
-- **Materials list** with units (metre, yard, piece, roll, kg) and prices per unit.
-- **Item costing**: material quantities, other costs by costing type (pick an existing type or type a new one), profit margin, live cost estimate.
-- **Sizes**: pieces to make in Small, Medium, Large and XL; every size costs the same per piece.
-- **Reuse saved items**: start a new item from any saved one, copying its whole costing.
-- **Reports**: drill down from workspaces to projects to items; costs by costing type; cost by year; materials used; filters by workspace, project, costing type and date.
-- **Compare** two workspaces, two projects or two items side by side.
-- **Share links**: give anyone a read-only link to a project's full costing, no login needed; stop sharing at any time.
-- **Telescope** (local only): requests, exceptions and queries at `/telescope`.
-- Light and dark themes, accounts with two-factor authentication and passkeys.
+- **Item costing**: materials with quantities, other costs by costing type (Stitching, Marketing, Transport…), pieces per size (Small, Medium, Large, XL) and a live cost estimate. Amounts can be entered **for one piece** or **for all pieces** together, straight from a budget sheet, so totals match it to the cent.
+- **Pricing** by a profit margin or at a **fixed selling price**; profit and margin are worked out per piece and for the whole run.
+- **Sales**: record pieces sold by day and size, see what is made, sold and left, and follow sales **week by week**.
+- **Reports**: where the money goes (with each item's share of its project), what it is spent on, profit and margins, materials (with a price-change what-if), costs over time, production by size, and sales. Filters by workspace, project, costing type and date, with presets.
+- **Compare** two workspaces, projects or items side by side.
+- **Exports**: costing, stock & sales and reports as **PDF** or **Excel**; send them with the macOS Share menu (WhatsApp, Mail, AirDrop…), save or print.
+- **Users & permissions**: a super admin and users with sign-in, each allowed only what they need (e.g. record sales but not see profit).
+- **Backups**: automatic daily backup, back up now, AirDrop or send a backup, restore from any backup file.
+- **Sync between Macs** on the same Wi-Fi, with no server: pair once with a 6-digit code; changes on either Mac reach the other within seconds (encrypted).
+- **Private and offline**: everything is stored in a local SQLite file; nothing is sent over the internet.
 
 Business rules are documented in [`docs/requirements.md`](docs/requirements.md) and the UI in [`docs/design.md`](docs/design.md).
 
-## Quick start with Docker
+## Requirements
 
-Needs only Docker (Docker Desktop, or `brew install colima docker docker-compose` then `colima start --cpu 4 --memory 4`).
+- [Rust](https://rustup.rs) 1.90+
+- Node 20.19+ and npm
+- The [Tauri system prerequisites](https://tauri.app/start/prerequisites/) for your OS (on macOS: Xcode Command Line Tools)
 
-```bash
-docker compose up --build
-```
-
-Open <http://localhost:8080> and log in as **demo@dresscost.test** / **password**. The demo account comes with sample workspaces, projects and items. Telescope is at <http://localhost:8080/telescope>.
-
-Stop with `Ctrl+C`. Data is kept in a Docker volume; `docker compose down -v` deletes it.
-
-## Running locally without Docker
-
-Requires PHP 8.4+, Composer, Node 20.19+ and MySQL (or SQLite).
+## Run
 
 ```bash
-composer setup                      # install, create .env, app key, migrate, build
-php artisan db:seed                 # optional: demo data (demo@dresscost.test / password)
-php artisan serve                   # http://localhost:8000
+npm install
+npm run desktop:dev     # opens the app with live reloading
 ```
 
-Set your database in `.env` (`DB_CONNECTION`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) and your currency with `APP_CURRENCY` (default `LKR`). For live frontend reloading during development, use `composer dev` instead of `php artisan serve`.
+Development builds start with demo data when the database is empty. Release builds start empty; use **Settings → Load demo data** to try it out.
+
+## Build an installer
+
+```bash
+npm run desktop:build   # .app and .dmg on macOS, .msi/.exe on Windows, .deb/.AppImage on Linux
+```
+
+Installers are written to `src-tauri/target.noindex/release/bundle/`.
+
+## Where the data lives
+
+`dresscost.sqlite` in the app's data folder, e.g. `~/Library/Application Support/com.dresscost.desktop/` on macOS, `%APPDATA%\com.dresscost.desktop\` on Windows and `~/.local/share/com.dresscost.desktop/` on Linux. Use **Settings → Backup** to back it up (or copy that file while the app is closed).
 
 ## Development
 
 ```bash
-composer test        # Pint, PHPStan (level 7) and the PHPUnit test suite
-npm run check        # frontend lint and formatting
+npm test             # Rust tests: pricing rules, reports, validation, demo data
 npm run types:check  # TypeScript
+npm run build        # type check and build the frontend into dist/
 ```
 
 ## Tech stack
 
-Laravel 13 · Inertia 3 · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui · Recharts · Fortify (auth, 2FA, passkeys) · Wayfinder · MySQL · Docker.
+Tauri 2 · Rust · SQLite (rusqlite) · React 19 · TypeScript · Vite · Tailwind CSS 4 · shadcn/ui (Radix) · Recharts.
+
+## License
+
+DressCost is dual-licensed under your choice of:
+
+- the **MIT License** ([`LICENSE-MIT`](LICENSE-MIT)), or
+- the **GNU General Public License v3.0 or later** ([`LICENSE-GPL`](LICENSE-GPL)).
+
+Use, change and share it under whichever of the two suits you.
+
+SPDX-License-Identifier: `MIT OR GPL-3.0-or-later`

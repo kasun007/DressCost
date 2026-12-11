@@ -1,0 +1,292 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Buttons and inputs 10px, cards 16px, dialogs 20px, bottom sheets 24px. */
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 8px);
+    --radius-3xl: calc(var(--radius) + 12px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-chart-6: var(--chart-6);
+    --color-chart-7: var(--chart-7);
+    --color-chart-8: var(--chart-8);
+
+    /* Deep navy brand surface, the same in both themes. */
+    --color-navy: var(--navy);
+    /* Indigo accent: `brand` for fills, rings and indicators; `brand-text` for text (AA). */
+    --color-brand: var(--brand);
+    --color-brand-soft: var(--brand-soft);
+    --color-brand-text: var(--brand-text);
+    /* Status colours: fill shades plus AA text shades. */
+    --color-positive: var(--positive);
+    --color-positive-soft: var(--positive-soft);
+    --color-warning: var(--warning);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+
+    --shadow-soft:
+        0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+    --shadow-lift:
+        0 2px 4px rgb(15 23 42 / 0.05), 0 16px 32px -16px rgb(15 23 42 / 0.2);
+}
+
+:root {
+    /* Restrained glassmorphism & soft surfaces: navy, indigo and slate. */
+    --background: #f8fafc;
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --popover: #ffffff;
+    --popover-foreground: #0f172a;
+    --primary: #172554;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f5f9;
+    --secondary-foreground: #0f172a;
+    --muted: #f1f5f9;
+    --muted-foreground: #64748b;
+    --accent: #eef2ff;
+    --accent-foreground: #3730a3;
+    --destructive: #dc2626;
+    --destructive-foreground: #dc2626;
+    --border: #e2e8f0;
+    --input: #e2e8f0;
+    --ring: #6366f1;
+    --navy: #172554;
+    --brand: #6366f1;
+    --brand-soft: #eef2ff;
+    --brand-text: #4f46e5;
+    --positive: #15803d;
+    --positive-soft: #dcfce7;
+    --warning: #b45309;
+    /* Validated categorical chart slots (light surface #ffffff). */
+    --chart-1: #2a78d6;
+    --chart-2: #eb6834;
+    --chart-3: #1baf7a;
+    --chart-4: #eda100;
+    --chart-5: #e87ba4;
+    --chart-6: #008300;
+    --chart-7: #6250d6;
+    --chart-8: #e34948;
+    --radius: 0.75rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #334155;
+    --sidebar-primary: #172554;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #eef2ff;
+    --sidebar-accent-foreground: #3730a3;
+    --sidebar-border: #e2e8f0;
+    --sidebar-ring: #6366f1;
+    --glass: rgb(255 255 255 / 0.88);
+    --glass-strong: rgb(255 255 255 / 0.96);
+    --glass-border: rgb(226 232 240 / 0.8);
+    --overlay: rgb(15 23 42 / 0.28);
+}
+
+.dark {
+    /* Charcoal and deep-navy surfaces; muted glass; no pure black or glow. */
+    --background: #0b1120;
+    --foreground: #e2e8f0;
+    --card: #131b2e;
+    --card-foreground: #e2e8f0;
+    --popover: #131b2e;
+    --popover-foreground: #e2e8f0;
+    --primary: #4f46e5;
+    --primary-foreground: #ffffff;
+    --secondary: #1e293b;
+    --secondary-foreground: #e2e8f0;
+    --muted: #1a2335;
+    --muted-foreground: #94a3b8;
+    --accent: #1e2547;
+    --accent-foreground: #c7d2fe;
+    --destructive: #dc2626;
+    --destructive-foreground: #f87171;
+    --border: #243049;
+    --input: #2b3853;
+    --ring: #818cf8;
+    --navy: #172554;
+    --brand: #818cf8;
+    --brand-soft: #1e2547;
+    --brand-text: #a5b4fc;
+    --positive: #4ade80;
+    --positive-soft: #14301f;
+    --warning: #fbbf24;
+    /* Validated categorical chart slots (dark surface #131b2e). */
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-4: #c98500;
+    --chart-5: #d55181;
+    --chart-6: #008300;
+    --chart-7: #9085e9;
+    --chart-8: #e66767;
+    --sidebar: #0f172a;
+    --sidebar-foreground: #cbd5e1;
+    --sidebar-primary: #4f46e5;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1e2547;
+    --sidebar-accent-foreground: #e0e7ff;
+    --sidebar-border: #1e293b;
+    --sidebar-ring: #818cf8;
+    --glass: rgb(19 27 46 / 0.86);
+    --glass-strong: rgb(19 27 46 / 0.96);
+    --glass-border: rgb(51 65 85 / 0.6);
+    --overlay: rgb(2 6 23 / 0.55);
+}
+
+/*
+ * Restrained glass: only for floating chrome (top bar, mobile tab bar,
+ * menus and popovers). Figures, tables and forms stay on solid surfaces.
+ */
+/* Stronger glass for chrome that page content scrolls underneath. */
+@utility glass-strong {
+    background-color: var(--glass-strong);
+    border-color: var(--glass-border);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+}
+
+@utility glass {
+    background-color: var(--glass);
+    border-color: var(--glass-border);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground antialiased;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+
+    :focus-visible {
+        outline-color: var(--ring);
+    }
+}
+
+/*
+ * Component overrides. These sit outside any @layer so they take precedence
+ * over the generated components' utility classes.
+ */
+/* Soft elevated cards. */
+[data-slot='card'] {
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-soft);
+}
+
+/* Menus, dropdowns and popovers: light glass. */
+[data-slot='dropdown-menu-content'],
+[data-slot='select-content'],
+[data-slot='popover-content'] {
+    background-color: var(--glass);
+    border-color: var(--glass-border);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+}
+
+/* Overlays: a soft tint with restrained blur behind dialogs and sheets. */
+[data-slot='dialog-overlay'],
+[data-slot='sheet-overlay'] {
+    background-color: var(--overlay);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* Dialogs: solid surface, 20px corners. */
+[data-slot='dialog-content'] {
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-lift);
+}
+
+/* Tables: fine separators and a soft row hover. */
+[data-slot='table-row'] {
+    transition: background-color 150ms ease;
+}
+
+/* On phones, dialogs become bottom sheets. */
+@media (max-width: 639px) {
+    [data-slot='dialog-content'] {
+        top: auto !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100%;
+        max-width: 100%;
+        max-height: 90dvh;
+        overflow-y: auto;
+        translate: none !important;
+        border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+        --tw-enter-scale: 1;
+        --tw-exit-scale: 1;
+        --tw-enter-translate-y: 100%;
+        --tw-exit-translate-y: 100%;
+    }
+}
+
+/* Respect reduced-motion preferences everywhere. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
