@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Merged into the app's Info.plist by Tauri. Syncing finds the other
+         Macs on the Wi-Fi with Bonjour, which macOS asks permission for. -->
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>DressCost syncs your costings with your other Macs on this Wi-Fi.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_dresscost._tcp</string>
+    </array>
+</dict>
+</plist>

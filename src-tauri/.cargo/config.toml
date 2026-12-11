@@ -1,0 +1,4 @@
+[build]
+# Spotlight skips folders ending in ".noindex", so built copies of the app
+# don't show up next to the installed one in Launchpad and Spotlight.
+target-dir = "target.noindex"
