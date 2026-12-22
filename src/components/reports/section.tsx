@@ -56,7 +56,7 @@ export function Stat({
                     (tone === 'positive'
                         ? 'text-positive'
                         : tone === 'negative'
-                          ? 'text-destructive'
+                          ? 'text-destructive-foreground'
                           : '')
                 }
             >

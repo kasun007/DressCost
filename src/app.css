@@ -5,9 +5,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    /* Body: Hanken Grotesk. Display titles: Tenor Sans (one weight, 400). */
     --font-sans:
-        'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        'Hanken Grotesk Variable', 'Hanken Grotesk', ui-sans-serif, system-ui,
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    --font-title: 'Tenor Sans', ui-serif, Georgia, serif;
 
     /* Buttons and inputs 10px, cards 16px, dialogs 20px, bottom sheets 24px. */
     --radius-sm: calc(var(--radius) - 4px);
@@ -40,6 +43,7 @@
 
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-soft: var(--destructive-soft);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -54,16 +58,22 @@
     --color-chart-7: var(--chart-7);
     --color-chart-8: var(--chart-8);
 
-    /* Deep navy brand surface, the same in both themes. */
+    /* Deep plum hero surface (white text), the same in both themes. */
     --color-navy: var(--navy);
-    /* Indigo accent: `brand` for fills, rings and indicators; `brand-text` for text (AA). */
+    /* Plum accent: `brand` for fills, rings and indicators (text on it:
+       `brand-foreground`); `brand-text` for text (AA). */
     --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
     --color-brand-soft: var(--brand-soft);
     --color-brand-text: var(--brand-text);
-    /* Status colours: fill shades plus AA text shades. */
+    /* Decorative accents: petal pink and sand. */
+    --color-petal: var(--petal);
+    --color-sand: var(--sand);
+    /* Status colours: text shades (AA) plus soft tints. */
     --color-positive: var(--positive);
     --color-positive-soft: var(--positive-soft);
     --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
 
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
@@ -75,39 +85,44 @@
     --color-sidebar-ring: var(--sidebar-ring);
 
     --shadow-soft:
-        0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
-    --shadow-lift:
-        0 2px 4px rgb(15 23 42 / 0.05), 0 16px 32px -16px rgb(15 23 42 / 0.2);
+        0 1px 2px rgb(36 26 34 / 0.04), 0 8px 24px -12px rgb(36 26 34 / 0.12);
+    --shadow-lift: 0 8px 24px rgb(36 26 34 / 0.18);
 }
 
 :root {
-    /* Restrained glassmorphism & soft surfaces: navy, indigo and slate. */
-    --background: #f8fafc;
-    --foreground: #0f172a;
-    --card: #ffffff;
-    --card-foreground: #0f172a;
+    /* Plum, petal and sand on warm paper. */
+    --background: #faf7f3; /* surface */
+    --foreground: #241a22; /* ink */
+    --card: #ffffff; /* surface-raised */
+    --card-foreground: #241a22;
     --popover: #ffffff;
-    --popover-foreground: #0f172a;
-    --primary: #172554;
-    --primary-foreground: #ffffff;
-    --secondary: #f1f5f9;
-    --secondary-foreground: #0f172a;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
-    --accent: #eef2ff;
-    --accent-foreground: #3730a3;
-    --destructive: #dc2626;
-    --destructive-foreground: #dc2626;
-    --border: #e2e8f0;
-    --input: #e2e8f0;
-    --ring: #6366f1;
-    --navy: #172554;
-    --brand: #6366f1;
-    --brand-soft: #eef2ff;
-    --brand-text: #4f46e5;
-    --positive: #15803d;
-    --positive-soft: #dcfce7;
-    --warning: #b45309;
+    --popover-foreground: #241a22;
+    --primary: #4b2142; /* brand */
+    --primary-foreground: #ffffff; /* on-brand */
+    --secondary: #f1ebe4; /* surface-sunken */
+    --secondary-foreground: #241a22;
+    --muted: #f1ebe4;
+    --muted-foreground: #675b63; /* ink-muted */
+    --accent: #f2e6ec; /* brand-tint */
+    --accent-foreground: #4b2142;
+    /* Fill for destructive buttons (white text) and the danger text shade. */
+    --destructive: #a3301a;
+    --destructive-foreground: #a3301a;
+    --destructive-soft: #fae2db;
+    --border: #e5ddd3; /* line: dividers and card edges */
+    --input: #8a7f78; /* border: control edges (3:1) */
+    --ring: #4b2142; /* focus */
+    --navy: #4b2142;
+    --brand: #4b2142;
+    --brand-foreground: #ffffff;
+    --brand-soft: #f2e6ec;
+    --brand-text: #4b2142;
+    --petal: #d8a3b4;
+    --sand: #d9cbb8;
+    --positive: #1b665c; /* success */
+    --positive-soft: #dcece8;
+    --warning: #7a4f0c;
+    --warning-soft: #f7e8cb;
     /* Validated categorical chart slots (light surface #ffffff). */
     --chart-1: #2a78d6;
     --chart-2: #eb6834;
@@ -119,48 +134,54 @@
     --chart-8: #e34948;
     --radius: 0.75rem;
     --sidebar: #ffffff;
-    --sidebar-foreground: #334155;
-    --sidebar-primary: #172554;
+    --sidebar-foreground: #241a22;
+    --sidebar-primary: #4b2142;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #eef2ff;
-    --sidebar-accent-foreground: #3730a3;
-    --sidebar-border: #e2e8f0;
-    --sidebar-ring: #6366f1;
+    --sidebar-accent: #f2e6ec;
+    --sidebar-accent-foreground: #4b2142;
+    --sidebar-border: #e5ddd3;
+    --sidebar-ring: #4b2142;
     --glass: rgb(255 255 255 / 0.88);
     --glass-strong: rgb(255 255 255 / 0.96);
-    --glass-border: rgb(226 232 240 / 0.8);
-    --overlay: rgb(15 23 42 / 0.28);
+    --glass-border: rgb(229 221 211 / 0.8);
+    --overlay: rgb(36 26 34 / 0.48); /* scrim */
 }
 
 .dark {
-    /* Charcoal and deep-navy surfaces; muted glass; no pure black or glow. */
-    --background: #0b1120;
-    --foreground: #e2e8f0;
-    --card: #131b2e;
-    --card-foreground: #e2e8f0;
-    --popover: #131b2e;
-    --popover-foreground: #e2e8f0;
-    --primary: #4f46e5;
-    --primary-foreground: #ffffff;
-    --secondary: #1e293b;
-    --secondary-foreground: #e2e8f0;
-    --muted: #1a2335;
-    --muted-foreground: #94a3b8;
-    --accent: #1e2547;
-    --accent-foreground: #c7d2fe;
-    --destructive: #dc2626;
-    --destructive-foreground: #f87171;
-    --border: #243049;
-    --input: #2b3853;
-    --ring: #818cf8;
-    --navy: #172554;
-    --brand: #818cf8;
-    --brand-soft: #1e2547;
-    --brand-text: #a5b4fc;
-    --positive: #4ade80;
-    --positive-soft: #14301f;
-    --warning: #fbbf24;
-    /* Validated categorical chart slots (dark surface #131b2e). */
+    /* Dark plum-charcoal surfaces; pink brand with dark text on it. */
+    --background: #1a1518;
+    --foreground: #f5eef0;
+    --card: #262024;
+    --card-foreground: #f5eef0;
+    --popover: #262024;
+    --popover-foreground: #f5eef0;
+    --primary: #e3adc7;
+    --primary-foreground: #2b1024;
+    --secondary: #120e11;
+    --secondary-foreground: #f5eef0;
+    --muted: #120e11;
+    --muted-foreground: #b6a9b1;
+    --accent: #44293b;
+    --accent-foreground: #f5eef0;
+    /* The fill stays deep so white button text keeps its contrast. */
+    --destructive: #a3301a;
+    --destructive-foreground: #f49c86;
+    --destructive-soft: #4b251d;
+    --border: #3b3238;
+    --input: #8f828a;
+    --ring: #e3adc7;
+    --navy: #4b2142;
+    --brand: #e3adc7;
+    --brand-foreground: #2b1024;
+    --brand-soft: #44293b;
+    --brand-text: #e3adc7;
+    --petal: #a8667f;
+    --sand: #5d5045;
+    --positive: #7fcbbd;
+    --positive-soft: #1d3935;
+    --warning: #e8c077;
+    --warning-soft: #40311b;
+    /* Validated categorical chart slots (dark surface #262024, all >= 3:1). */
     --chart-1: #3987e5;
     --chart-2: #d95926;
     --chart-3: #199e70;
@@ -169,18 +190,18 @@
     --chart-6: #008300;
     --chart-7: #9085e9;
     --chart-8: #e66767;
-    --sidebar: #0f172a;
-    --sidebar-foreground: #cbd5e1;
-    --sidebar-primary: #4f46e5;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #1e2547;
-    --sidebar-accent-foreground: #e0e7ff;
-    --sidebar-border: #1e293b;
-    --sidebar-ring: #818cf8;
-    --glass: rgb(19 27 46 / 0.86);
-    --glass-strong: rgb(19 27 46 / 0.96);
-    --glass-border: rgb(51 65 85 / 0.6);
-    --overlay: rgb(2 6 23 / 0.55);
+    --sidebar: #262024;
+    --sidebar-foreground: #f5eef0;
+    --sidebar-primary: #e3adc7;
+    --sidebar-primary-foreground: #2b1024;
+    --sidebar-accent: #44293b;
+    --sidebar-accent-foreground: #f5eef0;
+    --sidebar-border: #3b3238;
+    --sidebar-ring: #e3adc7;
+    --glass: rgb(38 32 36 / 0.86);
+    --glass-strong: rgb(38 32 36 / 0.96);
+    --glass-border: rgb(59 50 56 / 0.7);
+    --overlay: rgb(0 0 0 / 0.64);
 }
 
 /*
@@ -209,7 +230,6 @@
 
     body {
         @apply bg-background text-foreground antialiased;
-        font-feature-settings: 'cv11', 'ss01';
     }
 
     :focus-visible {
@@ -221,6 +241,12 @@
  * Component overrides. These sit outside any @layer so they take precedence
  * over the generated components' utility classes.
  */
+/* Display titles: Tenor Sans comes in one weight, so never faux-bold it. */
+.font-title {
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
 /* Soft elevated cards. */
 [data-slot='card'] {
     border-radius: var(--radius-xl);

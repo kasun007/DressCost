@@ -2,12 +2,12 @@
 
 ## Look & feel
 
-**Restrained glassmorphism & soft surfaces.** Premium, calm and functional: solid soft cards for content, glass only for floating chrome. All tokens live in `resources/css/app.css` (`:root` and `.dark`).
+**Restrained glassmorphism & soft surfaces.** Premium, calm and functional: solid soft cards for content, glass only for floating chrome. All tokens live in `src/app.css` (`:root` and `.dark`).
 
-- **Palette:** deep navy `#172554` (primary actions, hero), indigo `#6366F1` (`brand`: rings, active indicators, fills), soft white `#F8FAFC` background, white surfaces, `#F1F5F9` secondary surface, slate text `#0F172A` / `#64748B`. Status: success `#16A34A`, warning `#F59E0B`, error `#DC2626`.
-- **Accessible text shades:** indigo and green are used as text in darker shades that pass WCAG AA (`brand-text` `#4F46E5`, `positive` `#15803D`); the brighter spec colours are for fills, rings and indicators only.
-- **Dark theme:** charcoal and deep-navy surfaces (`#0B1120` background, `#131B2E` cards), muted glass, indigo `#4F46E5` primary buttons; no pure black or glow.
-- **Type:** Inter (400–700) with tabular figures for money. Icons: Lucide outline.
+- **Palette ("plum, petal and sand"):** deep plum `#4B2142` (primary actions, the hero, focus rings, active indicators), petal pink `#D8A3B4` and sand `#D9CBB8` (decorative accents), warm paper background `#FAF7F3`, white raised surfaces, sunken surface `#F1EBE4`, ink text `#241A22` / muted `#675B63`, hairlines `#E5DDD3` and control borders `#8A7F78` (3:1). Status: success `#1B665C` (soft `#DCECE8`), warning `#7A4F0C` (`#F7E8CB`), danger `#A3301A` (`#FAE2DB`); every status and text shade passes WCAG AA on its surface. The scrim is ink at 48%.
+- **Tokens:** shadcn names map onto the palette in `src/app.css` (`background` = surface, `card` = surface-raised, `muted`/`secondary` = surface-sunken, `accent`/`brand-soft` = brand-tint, `border` = line, `input` = border, `ring` = focus, `positive` = success); `brand-foreground` is the text on a `brand` fill. `navy` is the hero surface (plum in both themes, white text).
+- **Dark theme:** plum-charcoal surfaces (`#1A1518` background, `#262024` cards, `#120E11` sunken), pink brand `#E3ADC7` with dark plum text on it, light status shades (success `#7FCBBD`, warning `#E8C077`, danger `#F49C86` for text; destructive buttons keep the deep fill so their white text stays readable).
+- **Type:** Hanken Grotesk (variable, via `@fontsource-variable/hanken-grotesk`) for everything, with tabular figures for money; **Tenor Sans** (`font-title`, one weight, never bold) for page titles and the dashboard and sign-in headings. Icons: Lucide outline.
 - **Radii:** buttons and inputs 10px, cards 16px, dialogs 20px, mobile bottom sheets 24px (top corners).
 - **Depth:** `shadow-soft` on cards, `shadow-lift` on hover and floating panels; minimal and diffuse.
 - **Glass (`glass`, `glass-strong`):** only the sticky top bar, the mobile tab bar, dropdowns/selects/popovers and the dialog overlay blur. Tables, figures, forms and dialogs stay solid.
@@ -16,10 +16,10 @@
 
 ## Shell & responsive behaviour
 
-- **Window:** opens centred at 1360×880 (minimum 900×600). On a smaller screen (e.g. a 13" MacBook Air) it shrinks to 96% of the space left by the menu bar and Dock, so it always fits. A solid white collapsible sidebar (indigo tint + indicator for the active page, Settings at its foot) and a sticky glass top bar with breadcrumbs. Content is centred up to 7xl.
+- **Window:** opens centred at 1360×880 (minimum 900×600). On a smaller screen (e.g. a 13" MacBook Air) it shrinks to 96% of the space left by the menu bar and Dock, so it always fits. A solid white collapsible sidebar (brand-tint + plum indicator for the active page, Settings at its foot) and a sticky glass top bar with breadcrumbs. Content is centred up to 7xl.
 - **Narrow windows** (below `md`): the sidebar gives way to a floating glass bottom tab bar (Dashboard, Workspaces, Materials, Reports, More); "More" opens the full menu. Dialogs become bottom sheets. Bento grids stack.
-- A thin indigo bar at the top shows while a page's data loads.
-- **Dashboard:** bento grid: navy hero with the total cost, four metric tiles (workspaces, projects, items, pieces), cost by year, costing-type shares and recent projects.
+- A thin plum bar at the top shows while a page's data loads.
+- **Dashboard:** bento grid: plum hero with the total cost, four metric tiles (workspaces, projects, items, pieces), cost by year, costing-type shares and recent projects.
 
 ## Charts
 
