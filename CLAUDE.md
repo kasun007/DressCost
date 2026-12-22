@@ -10,7 +10,7 @@ Frontend design and layout requirements; follow them when building UI: @docs/des
 
 ## Stack
 
-A Tauri 2 desktop app. Rust backend in `src-tauri/` (rusqlite with bundled SQLite, chrono, serde_json); React 19 + TypeScript frontend in `src/`, built with Vite, Tailwind v4 and shadcn/ui (Radix) components, Recharts for charts, Inter via `@fontsource-variable/inter` (no network fonts). npm is the package manager. Users sign in with a username and password (Argon2); a super admin manages users and their permissions. `tauri-plugin-dialog` picks backup files and folders.
+A Tauri 2 desktop app. Rust backend in `src-tauri/` (rusqlite with bundled SQLite, chrono, serde_json); React 19 + TypeScript frontend in `src/`, built with Vite, Tailwind v4 and shadcn/ui (Radix) components, Recharts for charts, Hanken Grotesk via `@fontsource-variable/hanken-grotesk` and Tenor Sans titles via `@fontsource/tenor-sans` (no network fonts). npm is the package manager. Users sign in with a username and password (Argon2); a super admin manages users and their permissions. `tauri-plugin-dialog` picks backup files and folders.
 
 ## Commands
 

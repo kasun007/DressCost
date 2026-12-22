@@ -335,7 +335,7 @@ export default function SyncCard({ initial }: { initial: SyncStatus }) {
                                     key={index}
                                     className="flex gap-3 rounded-lg bg-card p-3 text-sm shadow-soft"
                                 >
-                                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white">
+                                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
                                         {index + 1}
                                     </span>
                                     <span>{text}</span>
@@ -432,7 +432,7 @@ function Steps({ steps, current }: { steps: string[]; current: number }) {
                         className={cn(
                             'flex size-5 items-center justify-center rounded-full border text-[10px] font-semibold',
                             index < current &&
-                                'border-brand bg-brand text-white',
+                                'border-brand bg-brand text-brand-foreground',
                             index === current && 'border-brand text-brand-text',
                             index > current && 'text-muted-foreground',
                         )}
@@ -975,7 +975,11 @@ function JoinStep({
                         </ul>
                     </div>
                 )}
-                {error && <p className="text-sm text-destructive">{error}</p>}
+                {error && (
+                    <p className="text-sm text-destructive-foreground">
+                        {error}
+                    </p>
+                )}
 
                 <DialogFooter className="gap-2 sm:justify-between">
                     <Button variant="ghost" onClick={onBack}>
@@ -1013,7 +1017,7 @@ function JoinStep({
             />
             {error && (
                 <p
-                    className="text-center text-sm text-destructive"
+                    className="text-center text-sm text-destructive-foreground"
                     role="alert"
                 >
                     {error}

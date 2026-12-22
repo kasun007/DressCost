@@ -1,4 +1,5 @@
-import '@fontsource-variable/inter';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/tenor-sans';
 import './app.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
