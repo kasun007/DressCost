@@ -20,6 +20,20 @@ DressCost organises costing as **workspaces → projects → items**. Each item 
 
 Business rules are documented in [`docs/requirements.md`](docs/requirements.md) and the UI in [`docs/design.md`](docs/design.md).
 
+## Install on a Mac
+
+With [Homebrew](https://brew.sh) (Apple Silicon and Intel):
+
+```bash
+brew tap kasun007/dresscost
+brew trust kasun007/dresscost
+brew install --cask dresscost
+```
+
+Update with `brew upgrade --cask dresscost`. Or download the DMG for your Mac from [Releases](https://github.com/kasun007/DressCost/releases).
+
+DressCost isn't signed with an Apple Developer ID yet, so the first time you open it macOS refuses: open **System Settings › Privacy & Security**, click **Open Anyway** next to DressCost, then open it again.
+
 ## Requirements
 
 - [Rust](https://rustup.rs) 1.90+
@@ -42,6 +56,15 @@ npm run desktop:build   # .app and .dmg on macOS, .msi/.exe on Windows, .deb/.Ap
 ```
 
 Installers are written to `src-tauri/target.noindex/release/bundle/`.
+
+### Publish to Homebrew
+
+After building both Mac DMGs (`npx tauri build --bundles dmg` and `npx tauri build --target x86_64-apple-darwin --bundles dmg`) and creating the GitHub Release `vX.Y.Z` for the version in `src-tauri/tauri.conf.json`:
+
+```bash
+npm run brew:publish -- --dry-run   # show the cask; change nothing
+npm run brew:publish                # upload the DMGs and update the tap kasun007/homebrew-dresscost
+```
 
 ## Where the data lives
 

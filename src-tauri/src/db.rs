@@ -227,6 +227,9 @@ const MIGRATIONS: &[&str] = &[
     // 6: a fixed selling price for one piece, instead of a profit margin
     // (null: priced by `profit_margin`).
     "ALTER TABLE items ADD COLUMN selling_price REAL;",
+    // 7: pieces sold without saying which size (null or 0: none), for
+    // sales entered as a total.
+    "ALTER TABLE sales ADD COLUMN quantity_unsized INTEGER;",
 ];
 
 /// The schema version this build of DressCost writes.

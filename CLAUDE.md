@@ -10,7 +10,7 @@ Frontend design and layout requirements; follow them when building UI: @docs/des
 
 ## Stack
 
-A Tauri 2 desktop app. Rust backend in `src-tauri/` (rusqlite with bundled SQLite, chrono, serde_json); React 19 + TypeScript frontend in `src/`, built with Vite, Tailwind v4 and shadcn/ui (Radix) components, Recharts for charts, Hanken Grotesk via `@fontsource-variable/hanken-grotesk` and Tenor Sans titles via `@fontsource/tenor-sans` (no network fonts). npm is the package manager. Users sign in with a username and password (Argon2); a super admin manages users and their permissions. `tauri-plugin-dialog` picks backup files and folders.
+A Tauri 2 desktop app. Rust backend in `src-tauri/` (rusqlite with bundled SQLite, chrono, serde_json); React 19 + TypeScript frontend in `src/`, built with Vite, Tailwind v4 and shadcn/ui (Radix) components, Recharts for charts, Inter via `@fontsource-variable/inter` (no network fonts). npm is the package manager. Users sign in with a username and password (Argon2); a super admin manages users and their permissions. `tauri-plugin-dialog` picks backup files and folders.
 
 ## Commands
 
@@ -18,6 +18,7 @@ A Tauri 2 desktop app. Rust backend in `src-tauri/` (rusqlite with bundled SQLit
 - Build installers: `npm run desktop:build` (output in `src-tauri/target.noindex/release/bundle/`)
 - Rust tests: `npm test` (= `cargo test --manifest-path src-tauri/Cargo.toml`); single test: `cargo test --manifest-path src-tauri/Cargo.toml <name>`
 - TypeScript check: `npm run types:check`; frontend build: `npm run build`
+- Homebrew: `npm run brew:publish` (`-- --dry-run` to preview) uploads both Mac DMGs to the GitHub Release `v<version>` as `DressCost-<version>-Apple-Silicon.dmg` / `-Intel.dmg` and updates `Casks/dresscost.rb` in the tap `kasun007/homebrew-dresscost`; `npm run brew:test` tests the cask template (`scripts/homebrew/`)
 - Regenerate app icons from `src-tauri/icons/source.svg`: `npx tauri icon src-tauri/icons/source.svg -o src-tauri/icons` (then delete the generated `android/` and `ios/` folders)
 
 ## Architecture

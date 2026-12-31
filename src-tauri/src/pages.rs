@@ -59,6 +59,7 @@ fn present_item(item: &Item) -> Value {
             "id": sale.id,
             "sold_on": sale.sold_on,
             "quantities": SIZES.iter().zip(sale.quantities).map(|((key, _), q)| (key.to_string(), json!(q))).collect::<serde_json::Map<_, _>>(),
+            "no_size": sale.no_size,
             "pieces": sale.pieces(),
             "note": sale.note,
             "recorded_at": sale.created_at,
@@ -66,6 +67,7 @@ fn present_item(item: &Item) -> Value {
         "sold": SIZES.iter().enumerate().map(|(i, (key, _))| {
             (key.to_string(), json!(item.sales.iter().map(|sale| sale.quantities[i]).sum::<i64>()))
         }).collect::<serde_json::Map<_, _>>(),
+        "sold_no_size": item.sales.iter().map(|sale| sale.no_size).sum::<i64>(),
         "sold_total": item.sales.iter().map(|sale| sale.pieces()).sum::<i64>(),
     })
 }
@@ -139,6 +141,8 @@ pub fn workspace_show(db: &Connection, id: i64) -> AppResult<Value> {
             "description": p.description,
             "items_count": p.items.len(),
             "total_cost": costing::total(&p.items).total_cost,
+            "pieces": p.items.iter().map(|item| item.quantity()).sum::<i64>(),
+            "sold": p.items.iter().map(|item| crate::sales::Stock::of(item).sold_total()).sum::<i64>(),
         })).collect::<Vec<_>>(),
         "workspaceOptions": workspace_options(db)?,
     }))

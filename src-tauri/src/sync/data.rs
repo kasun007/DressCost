@@ -136,6 +136,7 @@ const TABLES: &[Table] = &[
             "quantity_medium",
             "quantity_large",
             "quantity_xl",
+            "quantity_unsized",
             "note",
             "created_at",
             "updated_at",

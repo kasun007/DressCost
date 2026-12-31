@@ -15,11 +15,16 @@ import type { ItemDetail, Sale } from '@/types';
 /** How many sales are listed before "Show all". */
 const SHOWN = 5;
 
-/** "M 1 · L 2": the sizes a sale had pieces in. */
+/** "M 1 · L 2": the sizes a sale had pieces in ("No size" for a total). */
 function sizesText(sale: Sale): string {
-    return SIZES.filter((size) => sale.quantities[size.key] > 0)
-        .map((size) => `${size.short} ${sale.quantities[size.key]}`)
-        .join(' · ');
+    const sizes = SIZES.filter((size) => sale.quantities[size.key] > 0).map(
+        (size) => `${size.short} ${sale.quantities[size.key]}`,
+    );
+    if (sale.no_size > 0) {
+        sizes.push(sizes.length ? `no size ${sale.no_size}` : 'No size');
+    }
+
+    return sizes.join(' · ');
 }
 
 /**
@@ -139,6 +144,22 @@ export default function ItemSales({ item }: { item: ItemDetail }) {
                             </div>
                         );
                     })}
+                    {item.sold_no_size > 0 && (
+                        <div className="rounded-lg border border-dashed px-3 py-2 text-sm">
+                            <p className="text-xs text-muted-foreground">
+                                No size given
+                            </p>
+                            <p className="tabular-nums">
+                                <span className="font-semibold">
+                                    {item.sold_no_size}
+                                </span>{' '}
+                                sold
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                Counted in Left
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
 

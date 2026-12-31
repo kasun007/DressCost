@@ -1,6 +1,6 @@
 [package]
 name = "dresscost"
-version = "1.0.0"
+version = "1.1.0"
 description = "Work out what it costs to make a dress and what to sell it for."
 authors = ["Kasun Wickramanayake"]
 license = "MIT OR GPL-3.0-or-later"

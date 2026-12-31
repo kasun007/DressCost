@@ -1,10 +1,11 @@
 import { Head } from '@/lib/router';
 import { useCan } from '@/lib/auth';
-import { Pencil, Plus, Shirt, Wallet } from 'lucide-react';
+import { Pencil, Plus, Shirt, ShoppingBag, Wallet } from 'lucide-react';
 import ConfirmDeleteButton from '@/components/confirm-delete-button';
 import Heading from '@/components/heading';
 import ProjectFormDialog from '@/components/project-form-dialog';
 import SummaryCard from '@/components/summary-card';
+import type { Stat } from '@/components/summary-card';
 import { Button } from '@/components/ui/button';
 import WorkspaceFormDialog from '@/components/workspace-form-dialog';
 import { useMoney } from '@/hooks/use-money';
@@ -141,6 +142,7 @@ export default function WorkspaceShow({
                                             icon: Wallet,
                                             tone: 'cost',
                                         },
+                                        soldStat(project),
                                     ]}
                                 />
                             ))}
@@ -150,6 +152,27 @@ export default function WorkspaceShow({
             </div>
         </>
     );
+}
+
+/** "Sold: 30 of 87", with the share sold, what is left and a bar. */
+function soldStat(project: ProjectSummary): Stat {
+    const left = project.pieces - project.sold;
+    const percent =
+        project.pieces > 0
+            ? Math.round((project.sold / project.pieces) * 100)
+            : 0;
+
+    return {
+        label: 'Sold',
+        value: `${project.sold} of ${project.pieces}`,
+        detail:
+            left < 0
+                ? `${percent}% sold · ${-left} more than made`
+                : `${percent}% sold · ${left} left`,
+        progress: percent,
+        icon: ShoppingBag,
+        tone: 'sales',
+    };
 }
 
 WorkspaceShow.layout = ({ workspace }: Props) => ({

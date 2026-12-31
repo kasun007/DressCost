@@ -20,6 +20,10 @@ export type Stat = {
     value: string;
     icon: LucideIcon;
     tone: StatTone;
+    /** A line under the value, e.g. "34% sold · 57 left". */
+    detail?: string;
+    /** A 0–100 bar under the value, e.g. the share sold. */
+    progress?: number;
 };
 
 type Props = {
@@ -95,34 +99,63 @@ export default function SummaryCard({
                                     'repeat(auto-fit, minmax(9.5rem, 1fr))',
                             }}
                         >
-                            {stats.map(({ label, value, icon: Icon, tone }) => (
-                                <div
-                                    key={label}
-                                    className="flex items-center gap-2.5 rounded-lg border bg-background/60 p-2.5"
-                                >
-                                    <span
-                                        aria-hidden
-                                        className="flex size-8 shrink-0 items-center justify-center rounded-lg"
-                                        style={{
-                                            backgroundColor: tint(
-                                                TONES[tone],
-                                                15,
-                                            ),
-                                            color: TONES[tone],
-                                        }}
+                            {stats.map(
+                                ({
+                                    label,
+                                    value,
+                                    icon: Icon,
+                                    tone,
+                                    detail,
+                                    progress,
+                                }) => (
+                                    <div
+                                        key={label}
+                                        className="flex items-center gap-2.5 rounded-lg border bg-background/60 p-2.5"
                                     >
-                                        <Icon className="size-4" />
-                                    </span>
-                                    <div className="min-w-0">
-                                        <dt className="text-xs text-muted-foreground">
-                                            {label}
-                                        </dt>
-                                        <dd className="font-semibold break-words tabular-nums">
-                                            {value}
-                                        </dd>
+                                        <span
+                                            aria-hidden
+                                            className="flex size-8 shrink-0 items-center justify-center rounded-lg"
+                                            style={{
+                                                backgroundColor: tint(
+                                                    TONES[tone],
+                                                    15,
+                                                ),
+                                                color: TONES[tone],
+                                            }}
+                                        >
+                                            <Icon className="size-4" />
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <dt className="text-xs text-muted-foreground">
+                                                {label}
+                                            </dt>
+                                            <dd className="font-semibold break-words tabular-nums">
+                                                {value}
+                                            </dd>
+                                            {detail && (
+                                                <dd className="text-xs text-muted-foreground tabular-nums">
+                                                    {detail}
+                                                </dd>
+                                            )}
+                                            {progress !== undefined && (
+                                                <dd
+                                                    aria-hidden
+                                                    className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted"
+                                                >
+                                                    <span
+                                                        className="block h-full rounded-full"
+                                                        style={{
+                                                            width: `${Math.min(100, Math.max(0, progress))}%`,
+                                                            backgroundColor:
+                                                                TONES[tone],
+                                                        }}
+                                                    />
+                                                </dd>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                ),
+                            )}
                         </dl>
                     </CardContent>
                 </Card>

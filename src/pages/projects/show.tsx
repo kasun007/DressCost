@@ -201,9 +201,7 @@ export default function ProjectShow({
                                                     {formatDate(item.saved_on)}
                                                 </span>
                                             </div>
-                                            <RowFigure label="Pieces">
-                                                {item.quantity}
-                                            </RowFigure>
+                                            <SoldFigure item={item} />
                                             <RowFigure
                                                 label="Total cost"
                                                 className="hidden sm:block"
@@ -249,6 +247,43 @@ export default function ProjectShow({
                 )}
             </div>
         </>
+    );
+}
+
+/** "Sold 12 of 45" over a thin bar, and what is left, in an item row. */
+function SoldFigure({ item }: { item: ItemDetail }) {
+    const left = item.quantity - item.sold_total;
+    const percent =
+        item.quantity > 0 ? (item.sold_total / item.quantity) * 100 : 0;
+
+    return (
+        <div className="w-28 text-right">
+            <p className="text-xs font-normal text-muted-foreground">Sold</p>
+            <p className="tabular-nums">
+                <span className="font-semibold">{item.sold_total}</span>
+                <span className="text-muted-foreground">
+                    {' '}
+                    of {item.quantity}
+                </span>
+            </p>
+            <div
+                aria-hidden
+                className="mt-1 ml-auto h-1.5 w-full overflow-hidden rounded-full bg-muted"
+            >
+                <div
+                    className="h-full rounded-full bg-positive"
+                    style={{ width: `${Math.min(100, percent)}%` }}
+                />
+            </div>
+            <p
+                className={cn(
+                    'mt-0.5 text-xs font-normal text-muted-foreground tabular-nums',
+                    left < 0 && 'text-warning',
+                )}
+            >
+                {left < 0 ? `${-left} more than made` : `${left} left`}
+            </p>
+        </div>
     );
 }
 

@@ -38,6 +38,9 @@ export type ProjectSummary = {
     description?: string | null;
     items_count: number;
     total_cost: number;
+    /** Pieces made across its items, and how many of them are sold. */
+    pieces: number;
+    sold: number;
 };
 
 export type Project = {
@@ -101,6 +104,9 @@ export type ItemDetail = {
     sales: Sale[];
     /** Pieces sold per size, over every sale. */
     sold: Record<SizeKey, number>;
+    /** Pieces sold without a size (sales entered as a total). */
+    sold_no_size: number;
+    /** Every piece sold, with or without a size. */
     sold_total: number;
 };
 
@@ -110,6 +116,8 @@ export type Sale = {
     /** "YYYY-MM-DD". */
     sold_on: string;
     quantities: Record<SizeKey, number>;
+    /** Pieces sold without a size (a sale entered as a total). */
+    no_size: number;
     pieces: number;
     note: string | null;
     /** When it was recorded, "YYYY-MM-DD HH:MM:SS". */
@@ -173,8 +181,9 @@ export type SalesReport = {
     };
     weeks: SalesWeek[];
     items: SalesItem[];
+    /** Pieces sold per size, then "none" for sales without a size. */
     sizes: {
-        key: SizeKey;
+        key: SizeKey | 'none';
         label: string;
         pieces: number;
         share: number | null;

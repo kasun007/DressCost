@@ -306,6 +306,7 @@ pub fn render_stock(
         ("Medium", 8.0),
         ("Large", 8.0),
         ("XL", 8.0),
+        ("No size", 8.0),
         ("Pieces", 8.0),
         ("Note", 28.0),
     ];
@@ -317,6 +318,7 @@ pub fn render_stock(
         .map(|(item, sale)| {
             let mut cells = vec![Cell::Text(sale.sold_on.clone()), Cell::Text(item.name.clone())];
             cells.extend(sale.quantities.iter().map(|q| Cell::Number(*q as f64)));
+            cells.push(Cell::Number(sale.no_size as f64));
             cells.push(Cell::Number(sale.pieces() as f64));
             cells.push(Cell::Text(sale.note.clone().unwrap_or_default()));
             if show_profit {

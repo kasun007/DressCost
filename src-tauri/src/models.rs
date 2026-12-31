@@ -46,6 +46,8 @@ pub struct Sale {
     pub sold_on: String,
     /// Pieces sold per size, in the order of `SIZES`.
     pub quantities: [i64; 4],
+    /// Pieces sold without a size (a sale entered as a total).
+    pub no_size: i64,
     pub note: Option<String>,
     /// When it was recorded ("YYYY-MM-DD HH:MM:SS").
     pub created_at: String,
@@ -53,7 +55,7 @@ pub struct Sale {
 
 impl Sale {
     pub fn pieces(&self) -> i64 {
-        self.quantities.iter().sum()
+        self.quantities.iter().sum::<i64>() + self.no_size
     }
 }
 
@@ -262,8 +264,8 @@ pub fn items(db: &Connection, project_id: Option<i64>) -> rusqlite::Result<Vec<I
 
     let mut sales: HashMap<i64, Vec<Sale>> = HashMap::new();
     let mut statement = db.prepare(
-        "SELECT item_id, id, sold_on, quantity_small, quantity_medium, quantity_large, quantity_xl, note, created_at
-         FROM sales ORDER BY sold_on DESC, id DESC",
+        "SELECT item_id, id, sold_on, quantity_small, quantity_medium, quantity_large, quantity_xl, note, created_at,
+         COALESCE(quantity_unsized, 0) FROM sales ORDER BY sold_on DESC, id DESC",
     )?;
     let rows = statement.query_map([], |row| {
         Ok((
@@ -272,6 +274,7 @@ pub fn items(db: &Connection, project_id: Option<i64>) -> rusqlite::Result<Vec<I
                 id: row.get(1)?,
                 sold_on: row.get(2)?,
                 quantities: [row.get(3)?, row.get(4)?, row.get(5)?, row.get(6)?],
+                no_size: row.get(9)?,
                 note: row.get(7)?,
                 created_at: row.get(8)?,
             },

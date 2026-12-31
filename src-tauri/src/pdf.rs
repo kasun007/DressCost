@@ -368,6 +368,17 @@ fn item_page(doc: &mut genpdf::Document, item: &crate::models::Item, currency: &
                 ],
             )?;
         }
+        if stock.sold_no_size > 0 {
+            row(
+                &mut by_size,
+                vec![
+                    text("No size given", Style::new()),
+                    right("—", muted),
+                    right(stock.sold_no_size.to_string(), Style::new()),
+                    right("—", muted),
+                ],
+            )?;
+        }
         doc.push(by_size);
     } else {
         doc.push(text("No sales recorded yet.", muted));
@@ -499,12 +510,15 @@ pub fn render_stock(
         let body = sales
             .iter()
             .map(|(item, sale)| {
-                let sizes: Vec<String> = SIZES
+                let mut sizes: Vec<String> = SIZES
                     .iter()
                     .zip(sale.quantities)
                     .filter(|(_, q)| *q > 0)
                     .map(|((_, label), q)| format!("{} {q}", if *label == "XL" { "XL" } else { &label[..1] }))
                     .collect();
+                if sale.no_size > 0 {
+                    sizes.push(if sizes.is_empty() { "No size".to_string() } else { format!("no size {}", sale.no_size) });
+                }
                 let mut cells = vec![
                     long_date(&sale.sold_on),
                     item.name.clone(),

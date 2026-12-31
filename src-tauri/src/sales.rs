@@ -63,12 +63,13 @@ pub fn report(workspaces: &[Workspace], filters: &Filters, today: NaiveDate) -> 
     let in_range = |day: NaiveDate| from.is_none_or(|f| day >= f) && to.is_none_or(|t| day <= t);
     let items = items_in_scope(workspaces, filters);
 
-    // Every sale in range: (item index, day, pieces per size).
-    let mut sales: Vec<(usize, NaiveDate, [i64; 4])> = Vec::new();
+    // Every sale in range: (item index, day, pieces per size, pieces
+    // without a size).
+    let mut sales: Vec<(usize, NaiveDate, [i64; 4], i64)> = Vec::new();
     for (index, (item, _)) in items.iter().enumerate() {
         for sale in &item.sales {
             if let Some(day) = date(&sale.sold_on).filter(|d| in_range(*d)) {
-                sales.push((index, day, sale.quantities));
+                sales.push((index, day, sale.quantities, sale.no_size));
             }
         }
     }
@@ -94,10 +95,12 @@ pub fn report(workspaces: &[Workspace], filters: &Filters, today: NaiveDate) -> 
     // Pieces per item per week, and per item per size.
     let mut weekly = vec![vec![0i64; weeks.len()]; items.len()];
     let mut sold_sizes = vec![[0i64; 4]; items.len()];
+    let mut sold_no_size = vec![0i64; items.len()];
     let mut first_sold: Vec<Option<NaiveDate>> = vec![None; items.len()];
     let mut last_sold: Vec<Option<NaiveDate>> = vec![None; items.len()];
-    for (index, day, quantities) in &sales {
-        let pieces: i64 = quantities.iter().sum();
+    for (index, day, quantities, no_size) in &sales {
+        let pieces: i64 = quantities.iter().sum::<i64>() + no_size;
+        sold_no_size[*index] += no_size;
         if let Some(w) = week_index.get(&week_start(*day)) {
             weekly[*index][*w] += pieces;
         }
@@ -109,7 +112,7 @@ pub fn report(workspaces: &[Workspace], filters: &Filters, today: NaiveDate) -> 
     }
 
     let price = |item: &Item| costing::per_piece(item).selling_price;
-    let sold: Vec<i64> = sold_sizes.iter().map(|s| s.iter().sum()).collect();
+    let sold: Vec<i64> = sold_sizes.iter().zip(&sold_no_size).map(|(s, n)| s.iter().sum::<i64>() + n).collect();
 
     // Items, best sellers first (unsold items last, by name).
     let mut order: Vec<usize> = (0..items.len()).collect();
@@ -126,7 +129,7 @@ pub fn report(workspaces: &[Workspace], filters: &Filters, today: NaiveDate) -> 
                 }
                 total
             });
-            let sold_ever_total: i64 = sold_ever.iter().sum();
+            let sold_ever_total: i64 = item.sales.iter().map(|sale| sale.pieces()).sum();
             let made = item.quantity();
             json!({
                 "id": item.id,
@@ -150,6 +153,7 @@ pub fn report(workspaces: &[Workspace], filters: &Filters, today: NaiveDate) -> 
                     "sold": sold_sizes[i][s],
                     "left": item.quantities[s] - sold_ever[s],
                 })).collect::<Vec<_>>(),
+                "sold_no_size": sold_no_size[i],
             })
         })
         .collect();
@@ -185,7 +189,7 @@ pub fn report(workspaces: &[Workspace], filters: &Filters, today: NaiveDate) -> 
         .first()
         .filter(|&&i| sold[i] > 0)
         .map(|&i| json!({ "id": items[i].0.id, "name": items[i].0.name, "pieces": sold[i] }));
-    let size_totals: Vec<Value> = SIZES
+    let mut size_totals: Vec<Value> = SIZES
         .iter()
         .enumerate()
         .map(|(s, (key, label))| {
@@ -193,6 +197,11 @@ pub fn report(workspaces: &[Workspace], filters: &Filters, today: NaiveDate) -> 
             json!({ "key": key, "label": label, "pieces": pieces, "share": percent(pieces as f64, total as f64) })
         })
         .collect();
+    // Sales entered as a total, without sizes.
+    let no_size: i64 = sold_no_size.iter().sum();
+    if no_size > 0 {
+        size_totals.push(json!({ "key": "none", "label": "No size given", "pieces": no_size, "share": percent(no_size as f64, total as f64) }));
+    }
 
     json!({
         "summary": {
@@ -216,6 +225,9 @@ pub fn report(workspaces: &[Workspace], filters: &Filters, today: NaiveDate) -> 
 pub struct Stock {
     pub made: [i64; 4],
     pub sold: [i64; 4],
+    /// Pieces sold without a size: they count in the totals but not in any
+    /// size, so what is left of each size can't say which they were.
+    pub sold_no_size: i64,
     pub sales_value: f64,
 }
 
@@ -227,8 +239,9 @@ impl Stock {
                 *total += q;
             }
         }
-        let pieces: i64 = sold.iter().sum();
-        Stock { made: item.quantities, sold, sales_value: costing::round2(costing::per_piece(item).selling_price * pieces as f64) }
+        let sold_no_size: i64 = item.sales.iter().map(|sale| sale.no_size).sum();
+        let pieces: i64 = sold.iter().sum::<i64>() + sold_no_size;
+        Stock { made: item.quantities, sold, sold_no_size, sales_value: costing::round2(costing::per_piece(item).selling_price * pieces as f64) }
     }
 
     pub fn made_total(&self) -> i64 {
@@ -236,7 +249,7 @@ impl Stock {
     }
 
     pub fn sold_total(&self) -> i64 {
-        self.sold.iter().sum()
+        self.sold.iter().sum::<i64>() + self.sold_no_size
     }
 
     pub fn left(&self, size: usize) -> i64 {
@@ -260,7 +273,23 @@ mod tests {
     use crate::models::{Project, Sale};
 
     fn sale(day: &str, quantities: [i64; 4]) -> Sale {
-        Sale { id: 0, sold_on: day.into(), quantities, note: None, created_at: format!("{day} 10:00:00") }
+        Sale { id: 0, sold_on: day.into(), quantities, no_size: 0, note: None, created_at: format!("{day} 10:00:00") }
+    }
+
+    #[test]
+    fn a_sale_without_sizes_counts_in_the_totals_only() {
+        let mut total = sale("2026-12-08", [0, 0, 0, 0]);
+        total.no_size = 3;
+        let workspaces = studio(vec![sale("2026-12-07", [0, 1, 0, 0]), total], vec![]);
+        let stock = Stock::of(&workspaces[0].projects[0].items[0]);
+        assert_eq!((stock.sold_total(), stock.left_total(), stock.sold_no_size), (4, 6, 3));
+        assert_eq!((stock.left(1), stock.left(2)), (4, 5));
+
+        let report = report(&workspaces, &Filters::default(), today());
+        assert_eq!(report["summary"]["pieces"], json!(4));
+        assert_eq!(report["items"][0]["left"], json!(6));
+        assert_eq!(report["sizes"][4]["label"], json!("No size given"));
+        assert_eq!(report["sizes"][4]["pieces"], json!(3));
     }
 
     fn studio(sales_a: Vec<Sale>, sales_b: Vec<Sale>) -> Vec<Workspace> {

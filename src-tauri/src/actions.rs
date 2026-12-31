@@ -333,12 +333,21 @@ pub fn save_sale(db: &Connection, item_id: i64, sale_id: Option<i64>, input: &Va
             Ok(_) => {}
         }
     }
+    // Either a total (`quantity_unsized`, no sizes) or pieces per size.
+    let no_size = match &input["quantity_unsized"] {
+        Value::Null => 0,
+        Value::String(text) if text.trim().is_empty() => 0,
+        _ => v.integer("quantity_unsized", 0, 100_000),
+    };
     let mut quantities = [0; 4];
     for (slot, (size, _)) in quantities.iter_mut().zip(SIZES) {
-        *slot = v.integer(&format!("quantity_{size}"), 0, 100_000);
+        *slot = match &input[format!("quantity_{size}").as_str()] {
+            Value::Null if no_size > 0 => 0,
+            _ => v.integer(&format!("quantity_{size}"), 0, 100_000),
+        };
     }
-    if quantities.iter().sum::<i64>() < 1 {
-        v.fail("quantity", "Enter how many pieces were sold in at least one size.");
+    if quantities.iter().sum::<i64>() + no_size < 1 {
+        v.fail("quantity", "Enter how many pieces were sold.");
     }
     let note = v.optional_string("note", 255);
     v.finish()?;
@@ -349,8 +358,8 @@ pub fn save_sale(db: &Connection, item_id: i64, sale_id: Option<i64>, input: &Va
         Some(id) => {
             let updated = db.execute(
                 "UPDATE sales SET sold_on = ?1, quantity_small = ?2, quantity_medium = ?3, quantity_large = ?4,
-                 quantity_xl = ?5, note = ?6, updated_at = ?7 WHERE id = ?8 AND item_id = ?9",
-                params![sold_on, small, medium, large, xl, note, time, id, item_id],
+                 quantity_xl = ?5, note = ?6, updated_at = ?7, quantity_unsized = ?10 WHERE id = ?8 AND item_id = ?9",
+                params![sold_on, small, medium, large, xl, note, time, id, item_id, no_size],
             )?;
             if updated == 0 {
                 return Err(AppError::NotFound);
@@ -360,8 +369,8 @@ pub fn save_sale(db: &Connection, item_id: i64, sale_id: Option<i64>, input: &Va
         None => {
             db.execute(
                 "INSERT INTO sales (item_id, sold_on, quantity_small, quantity_medium, quantity_large, quantity_xl,
-                 note, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
-                params![item_id, sold_on, small, medium, large, xl, note, time],
+                 note, created_at, updated_at, quantity_unsized) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9)",
+                params![item_id, sold_on, small, medium, large, xl, note, time, no_size],
             )?;
             Ok(db.last_insert_rowid())
         }
@@ -535,5 +544,28 @@ mod tests {
         };
         assert!(errors.contains_key("sold_on"));
         assert!(errors.contains_key("quantity"));
+    }
+
+    #[test]
+    fn a_sale_can_be_a_total_without_sizes() {
+        let (mut db, project, material) = setup();
+        let item = save_item(&mut db, project, None, &json!({
+            "name": "Crop top", "type": "top", "profit_margin": 60,
+            "quantity_small": 15, "quantity_medium": 16, "quantity_large": 14, "quantity_xl": 0,
+            "materials": [{ "material_id": material, "quantity": 1 }], "costs": [],
+        }))
+        .unwrap();
+        let sale = save_sale(&db, item, None, &json!({ "sold_on": "2026-12-20", "quantity_unsized": 7 })).unwrap();
+        let (sizes, no_size): (i64, i64) = db
+            .query_row(
+                "SELECT quantity_small + quantity_medium + quantity_large + quantity_xl, quantity_unsized FROM sales WHERE id = ?1",
+                [sale],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!((sizes, no_size), (0, 7));
+
+        let item = &crate::models::workspaces(&db).unwrap()[0].projects[0].items[0];
+        assert_eq!(crate::sales::Stock::of(item).left_total(), 38);
     }
 }
